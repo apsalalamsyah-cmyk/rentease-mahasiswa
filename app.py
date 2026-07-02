@@ -387,7 +387,7 @@ def api_messages(user_id):
         dict(
             id=m.id, body=m.body, sender_id=m.sender_id,
             mine=(m.sender_id == current_user.id),
-            time=m.created_at.strftime("%H:%M"),
+            time=to_wib(m.created_at).strftime("%H:%M"),
         ) for m in msgs
     ])
 
@@ -402,7 +402,7 @@ def api_send_message(user_id):
     msg = Message(sender_id=current_user.id, receiver_id=user_id, item_id=item_id, body=body)
     db.session.add(msg)
     db.session.commit()
-    return jsonify(id=msg.id, time=msg.created_at.strftime("%H:%M"))
+    return jsonify(id=msg.id, time=to_wib(msg.created_at).strftime("%H:%M"))
 
 
 # ------------------------------------------------------------- SEED --------
