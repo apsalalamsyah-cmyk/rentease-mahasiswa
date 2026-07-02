@@ -1,5 +1,12 @@
 import os
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
+
+WIB_OFFSET = timedelta(hours=7)  # Waktu Indonesia Barat (UTC+7)
+
+
+def to_wib(dt):
+    """Server nyimpen semua waktu pakai UTC; ini buat nampilin ke user pakai jam WIB."""
+    return dt + WIB_OFFSET
 
 from flask import Flask, render_template, redirect, url_for, request, flash, jsonify, abort
 from flask_sqlalchemy import SQLAlchemy
@@ -13,7 +20,7 @@ from sqlalchemy import func, or_, and_
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "rentease-mahasiswa-secret-key-ganti-di-produksi"
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "rentease-mahasiswa-secret-key-ganti-di-produksi")
 app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{os.path.join(BASE_DIR, 'rentease.db')}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
