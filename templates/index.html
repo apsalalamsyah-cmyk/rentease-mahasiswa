@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}RentEase Mahasiswa — Sewa Gantian, Kuliah Tetap Jalan{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <span class="eyebrow">🏠 platform sewa antar mahasiswa</span>
+    <h1>Butuh kamera buat tugas<br>video besok pagi? <em>Pinjem aja.</em></h1>
+    <p class="lead">RentEase nyambungin kamu sama mahasiswa lain di kampus yang punya barang nganggur —
+      laptop, kamera, kalkulator, buku, sampai motor. Sewa harian, murah, gak perlu beli baru.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('browse') }}" class="btn btn-primary">Jelajahi Barang →</a>
+      {% if current_user.is_authenticated %}
+      <a href="{{ url_for('add_item') }}" class="btn btn-ghost">Sewakan Barangmu</a>
+      {% else %}
+      <a href="{{ url_for('register') }}" class="btn btn-ghost">Daftar Dulu Yuk</a>
+      {% endif %}
+    </div>
+
+    <div class="desk-row">
+      {% for slug, name, icon in categories %}
+      <a href="{{ url_for('browse', kategori=slug) }}" class="desk-item">
+        <span class="ic">{{ icon }}</span>{{ name }}
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat"><b>{{ stats.total_items }}</b><span>Barang Terdaftar</span></div>
+      <div class="stat"><b>{{ stats.total_users }}</b><span>Mahasiswa Gabung</span></div>
+      <div class="stat"><b>{{ stats.total_reviews }}</b><span>Review Jujur</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <div class="section-head">
+    <div>
+      <h2>Baru dipasang di papan 📌</h2>
+      <p>Barang yang baru aja masuk, siap disewa hari ini.</p>
+    </div>
+    <a href="{{ url_for('browse') }}" class="btn btn-ghost btn-sm">Lihat semua</a>
+  </div>
+
+  {% if latest %}
+  <div class="grid">
+    {% for item in latest %}
+      {% include "_item_card.html" %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="ic">📌</div>
+    Papan masih kosong. Jadi yang pertama masang barang!
+  </div>
+  {% endif %}
+</section>
+
+{% if top_rated %}
+<section class="section wrap" style="padding-top:0;">
+  <div class="section-head">
+    <div>
+      <h2>Rating tertinggi ⭐</h2>
+      <p>Direkomendasikan mahasiswa lain yang udah pernah nyewa.</p>
+    </div>
+  </div>
+  <div class="grid">
+    {% for item in top_rated %}
+      {% include "_item_card.html" %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

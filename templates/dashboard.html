@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — RentEase{% endblock %}
+{% block content %}
+<section class="section wrap">
+  <div class="section-head">
+    <div>
+      <h2>Halo, {{ current_user.name.split(' ')[0] }} 👋</h2>
+      <p>Kelola barang yang kamu sewakan di RentEase.</p>
+    </div>
+    <a href="{{ url_for('add_item') }}" class="btn btn-primary btn-sm">+ Pasang Barang</a>
+  </div>
+
+  {% if my_items %}
+    {% for item in my_items %}
+    <div class="dash-item">
+      <div class="dash-thumb" {% if item.image_url %}style="background-image:url('{{ item.image_url }}')"{% endif %}>
+        {% if not item.image_url %}{{ item.cat_icon }}{% endif %}
+      </div>
+      <div class="dash-info">
+        <strong>{{ item.title }}</strong>
+        <div style="color:var(--muted);font-size:.85rem;">
+          {{ item.price_per_day|rupiah }}/hari ·
+          {{ 'Tersedia' if item.available else 'Sedang Disewa' }}
+          {% if item.rating_avg %} · ★ {{ item.rating_avg }} ({{ item.rating_count }}){% endif %}
+        </div>
+      </div>
+      <div class="dash-actions">
+        <a href="{{ url_for('item_detail', item_id=item.id) }}" class="btn btn-ghost btn-sm">Lihat</a>
+        <a href="{{ url_for('edit_item', item_id=item.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <div class="ic">📦</div>
+    Kamu belum pasang barang. <a href="{{ url_for('add_item') }}" style="color:var(--amber);font-weight:600;">Pasang sekarang</a>
+    biar dapet uang jajan tambahan!
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

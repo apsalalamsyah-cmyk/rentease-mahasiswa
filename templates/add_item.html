@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Barang' if edit_item else 'Sewakan Barang' }} — RentEase{% endblock %}
+{% block content %}
+<section class="section wrap" style="max-width:640px;">
+  <div class="section-head">
+    <div>
+      <h2>{{ '✏️ Edit Barang' if edit_item else '📌 Pasang Barang di Papan' }}</h2>
+      <p>Isi detail barang biar mahasiswa lain gampang nemuin &amp; percaya buat sewa.</p>
+    </div>
+  </div>
+
+  <form method="post" class="card">
+    <div class="field">
+      <label>Nama Barang</label>
+      <input type="text" name="title" required placeholder="Contoh: Laptop Asus ROG buat Ngedit Video"
+        value="{{ form.get('title','') }}">
+    </div>
+
+    <div class="field">
+      <label>Kategori</label>
+      <div class="cat-choice">
+        {% for slug, name, icon in categories %}
+        <label>
+          <input type="radio" name="category" value="{{ slug }}" {{ 'checked' if form.get('category', 'lainnya')==slug }}>
+          <span>{{ icon }} {{ name }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Harga Sewa / Hari (Rp)</label>
+        <input type="number" name="price_per_day" required min="0" placeholder="35000"
+          value="{{ form.get('price_per_day','') }}">
+      </div>
+      <div class="field">
+        <label>Lokasi</label>
+        <input type="text" name="location" placeholder="Kos Tembalang" value="{{ form.get('location','') }}">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Deskripsi</label>
+      <textarea name="description" placeholder="Kondisi barang, kelengkapan, syarat sewa, dll.">{{ form.get('description','') }}</textarea>
+    </div>
+
+    <div class="field">
+      <label>Link Foto (opsional — paste URL gambar)</label>
+      <input type="url" name="image_url" placeholder="https://..." value="{{ form.get('image_url','') }}">
+    </div>
+
+    {% if edit_item %}
+    <div class="field">
+      <label style="display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" name="available" style="width:auto;" {{ 'checked' if edit_item.available }}>
+        Barang tersedia untuk disewa
+      </label>
+    </div>
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary btn-block">
+      {{ 'Simpan Perubahan' if edit_item else 'Pasang Barang 🎉' }}
+    </button>
+  </form>
+
+  {% if edit_item %}
+  <form method="post" action="{{ url_for('delete_item', item_id=edit_item.id) }}" style="margin-top:14px;"
+    onsubmit="return confirm('Yakin mau hapus barang ini?');">
+    <button type="submit" class="btn btn-danger btn-block">Hapus Barang</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

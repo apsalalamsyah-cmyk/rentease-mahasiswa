@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Jelajahi Barang — RentEase{% endblock %}
+{% block content %}
+<section class="section wrap">
+  <div class="section-head">
+    <div>
+      <h2>Jelajahi papan sewa 📌</h2>
+      <p>{{ items|length }} barang siap disewa dari mahasiswa lain.</p>
+    </div>
+  </div>
+
+  <form method="get" style="margin-bottom:20px;display:flex;gap:10px;flex-wrap:wrap;">
+    <input type="text" name="q" value="{{ q }}" placeholder="Cari barang, misal: kamera, kalkulator..."
+      style="flex:1;min-width:220px;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg-panel);color:var(--cream);">
+    <select name="urutkan" onchange="this.form.submit()" style="padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg-panel);color:var(--cream);">
+      <option value="terbaru" {{ 'selected' if sort=='terbaru' }}>Terbaru</option>
+      <option value="termurah" {{ 'selected' if sort=='termurah' }}>Termurah</option>
+      <option value="termahal" {{ 'selected' if sort=='termahal' }}>Termahal</option>
+    </select>
+    {% if cat %}<input type="hidden" name="kategori" value="{{ cat }}">{% endif %}
+    <button class="btn btn-primary" type="submit">Cari</button>
+  </form>
+
+  <div class="cat-row">
+    <a href="{{ url_for('browse', q=q) }}" class="cat-pill {{ 'active' if not cat }}">Semua</a>
+    {% for slug, name, icon in categories %}
+    <a href="{{ url_for('browse', kategori=slug, q=q) }}" class="cat-pill {{ 'active' if cat==slug }}">{{ icon }} {{ name }}</a>
+    {% endfor %}
+  </div>
+
+  <div style="height:14px;"></div>
+
+  {% if items %}
+  <div class="grid">
+    {% for item in items %}
+      {% include "_item_card.html" %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="ic">🔍</div>
+    Gak ketemu barangnya. Coba kata kunci lain, atau
+    <a href="{{ url_for('add_item') }}" style="color:var(--amber);font-weight:600;">pasang barangmu sendiri</a>.
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

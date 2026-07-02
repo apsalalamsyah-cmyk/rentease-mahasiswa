@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} — RentEase{% endblock %}
+{% block content %}
+<section class="section wrap">
+  <div class="detail-grid">
+    <div>
+      <div class="detail-thumb" {% if item.image_url %}style="background-image:url('{{ item.image_url }}')"{% endif %}>
+        {% if not item.image_url %}{{ item.cat_icon }}{% endif %}
+      </div>
+
+      <div style="margin-top:28px;">
+        <h3 style="font-family:var(--font-display);font-size:1.2rem;margin-bottom:10px;">Deskripsi</h3>
+        <p style="color:var(--muted);line-height:1.7;">{{ item.description or "Belum ada deskripsi dari pemilik." }}</p>
+      </div>
+
+      <div style="margin-top:34px;">
+        <h3 style="font-family:var(--font-display);font-size:1.2rem;margin-bottom:14px;">
+          Review ({{ item.rating_count }})
+          {% if item.rating_avg %}<span class="stars">★ {{ item.rating_avg }}</span>{% endif %}
+        </h3>
+
+        {% if current_user.is_authenticated and current_user.id != item.owner_id %}
+        <form method="post" action="{{ url_for('add_review', item_id=item.id) }}" class="card" style="margin-bottom:20px;padding:20px;">
+          <div class="field">
+            <label>Kasih rating</label>
+            <select name="rating" style="width:auto;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg-deep);color:var(--cream);">
+              <option value="5">★★★★★ Mantap banget</option>
+              <option value="4">★★★★ Bagus</option>
+              <option value="3">★★★ Lumayan</option>
+              <option value="2">★★ Kurang</option>
+              <option value="1">★ Kecewa</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Komentar</label>
+            <textarea name="comment" placeholder="Gimana pengalaman sewa barang ini?"></textarea>
+          </div>
+          <button class="btn btn-primary btn-sm" type="submit">Kirim Review</button>
+        </form>
+        {% endif %}
+
+        {% for r in reviews %}
+        <div class="review-row">
+          <div class="review-head">
+            <strong>{{ r.user.name }}</strong>
+            <span class="stars">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span>
+          </div>
+          {% if r.comment %}<p style="color:var(--muted);margin:0;">{{ r.comment }}</p>{% endif %}
+        </div>
+        {% else %}
+        <p style="color:var(--muted);">Belum ada review. Jadi yang pertama nyewa &amp; kasih review!</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div>
+      <div class="pin-cat">{{ item.cat_icon }} {{ item.cat_name }}</div>
+      <h1 style="font-family:var(--font-display);font-size:1.9rem;margin:8px 0 14px;">{{ item.title }}</h1>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+        <span class="price-tag" style="font-size:1.3rem;">{{ item.price_per_day|rupiah }}<small>/hari</small></span>
+        <span class="badge-status {{ '' if item.available else 'off' }}" style="position:static;">
+          {{ 'Tersedia' if item.available else 'Sedang Disewa' }}
+        </span>
+      </div>
+      {% if item.location %}<p style="color:var(--muted);font-size:.9rem;">📍 {{ item.location }}</p>{% endif %}
+
+      {% if current_user.is_authenticated and current_user.id != item.owner_id %}
+        <a href="{{ url_for('chat_room', user_id=item.owner_id, barang=item.id) }}" class="btn btn-primary btn-block">💬 Chat Pemilik buat Sewa</a>
+      {% elif not current_user.is_authenticated %}
+        <a href="{{ url_for('login', next=request.path) }}" class="btn btn-primary btn-block">Masuk buat Chat &amp; Sewa</a>
+      {% else %}
+        <a href="{{ url_for('edit_item', item_id=item.id) }}" class="btn btn-ghost btn-block">✏️ Edit Barang Ini</a>
+      {% endif %}
+
+      <div class="owner-card">
+        <span class="avatar-circle">{{ item.owner.initials }}</span>
+        <div>
+          <strong>{{ item.owner.name }}</strong>
+          <div style="font-size:.82rem;color:var(--muted);">{{ item.owner.campus or "Mahasiswa RentEase" }}</div>
+          {% if item.owner.rating_avg %}<div class="stars" style="font-size:.8rem;">★ {{ item.owner.rating_avg }} rating pemilik</div>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

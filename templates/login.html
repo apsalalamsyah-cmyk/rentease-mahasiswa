@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Masuk — RentEase{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="card form-narrow">
+    <h2 style="font-family:var(--font-display);text-align:center;margin-top:0;">Selamat Datang Lagi 👋</h2>
+    <p style="text-align:center;color:var(--muted);margin-bottom:26px;font-size:.9rem;">
+      Coba akun demo: <code>rani@kampus.ac.id</code> / <code>password123</code>
+    </p>
+    <form method="post">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" name="email" required autofocus>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+    </form>
+    <div class="helper-link">Belum punya akun? <a href="{{ url_for('register') }}">Daftar gratis</a></div>
+  </div>
+</div>
+{% endblock %}

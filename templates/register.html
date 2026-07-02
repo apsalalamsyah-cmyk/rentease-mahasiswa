@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Daftar — RentEase{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="card form-narrow">
+    <h2 style="font-family:var(--font-display);text-align:center;margin-top:0;">Gabung RentEase 🏠</h2>
+    <p style="text-align:center;color:var(--muted);margin-bottom:26px;font-size:.9rem;">Daftar gratis, langsung bisa sewa &amp; sewakan barang.</p>
+    <form method="post">
+      <div class="field">
+        <label>Nama Lengkap</label>
+        <input type="text" name="name" required value="{{ form.get('name','') }}">
+      </div>
+      <div class="field">
+        <label>Email Kampus</label>
+        <input type="email" name="email" required value="{{ form.get('email','') }}">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Kampus</label>
+          <input type="text" name="campus" value="{{ form.get('campus','') }}">
+        </div>
+        <div class="field">
+          <label>No. WhatsApp</label>
+          <input type="text" name="whatsapp" value="{{ form.get('whatsapp','') }}">
+        </div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" required minlength="6">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Daftar Sekarang</button>
+    </form>
+    <div class="helper-link">Udah punya akun? <a href="{{ url_for('login') }}">Masuk di sini</a></div>
+  </div>
+</div>
+{% endblock %}

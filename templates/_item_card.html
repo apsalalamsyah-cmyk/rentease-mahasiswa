@@ -1,0 +1,20 @@
+<a href="{{ url_for('item_detail', item_id=item.id) }}" class="pin-card">
+  <div class="pin-thumb" {% if item.image_url %}style="background-image:url('{{ item.image_url }}')"{% endif %}>
+    {% if not item.image_url %}{{ item.cat_icon }}{% endif %}
+    <span class="badge-status {{ '' if item.available else 'off' }}">
+      {{ 'Tersedia' if item.available else 'Disewa' }}
+    </span>
+  </div>
+  <div>
+    <div class="pin-cat">{{ item.cat_icon }} {{ item.cat_name }}</div>
+    <div class="pin-title">{{ item.title }}</div>
+  </div>
+  <div class="pin-meta">
+    <span class="price-tag">{{ item.price_per_day|rupiah }}<small>/hari</small></span>
+    {% if item.rating_avg %}
+    <span class="rating-chip">★ {{ item.rating_avg }} <span style="color:var(--muted)">({{ item.rating_count }})</span></span>
+    {% else %}
+    <span class="rating-chip" style="color:var(--muted)">Belum ada review</span>
+    {% endif %}
+  </div>
+</a>

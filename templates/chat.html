@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Chat dengan {{ partner.name }} — RentEase{% endblock %}
+{% block content %}
+<section class="section wrap">
+  <div class="chat-shell">
+    <div class="chat-list">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--line);font-weight:600;">Percakapan</div>
+      <a href="{{ url_for('chat_inbox') }}" class="chat-list-item">← Kembali ke semua chat</a>
+    </div>
+
+    <div class="chat-main">
+      <div class="chat-header">
+        <span class="avatar-circle">{{ partner.initials }}</span>
+        <div>
+          <strong>{{ partner.name }}</strong>
+          {% if item %}<div style="font-size:.8rem;color:var(--muted);">soal: {{ item.title }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <form class="chat-input" id="chatForm">
+        <input type="text" id="chatBody" placeholder="Tulis pesan..." autocomplete="off" required>
+        <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+const partnerId = {{ partner.id }};
+const itemId = {{ item.id if item else 'null' }};
+const messagesEl = document.getElementById('chatMessages');
+const form = document.getElementById('chatForm');
+const input = document.getElementById('chatBody');
+let lastCount = 0;
+
+function renderMessages(msgs){
+  if (msgs.length === lastCount) return;
+  lastCount = msgs.length;
+  messagesEl.innerHTML = msgs.map(m => `
+    <div class="bubble ${m.mine ? 'mine' : 'theirs'}">
+      ${m.body.replace(/</g,'&lt;')}
+      <time>${m.time}</time>
+    </div>
+  `).join('');
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+async function fetchMessages(){
+  try{
+    const res = await fetch(`/api/pesan/${partnerId}`);
+    const data = await res.json();
+    renderMessages(data);
+  }catch(e){ console.error(e); }
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = input.value.trim();
+  if (!body) return;
+  input.value = '';
+  await fetch(`/api/pesan/${partnerId}`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({body, item_id: itemId})
+  });
+  lastCount = 0;
+  fetchMessages();
+});
+
+fetchMessages();
+setInterval(fetchMessages, 2500);
+</script>
+{% endblock %}
